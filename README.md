@@ -60,6 +60,7 @@ $[l, u]$.
 import splitqp
 
 solver = splitqp.Solver(P, A)               # the one factorization
+rho_m = splitqp.row_metric(A, l, u)         # optional explicit 1/||a_i||^2 + equality weights
 metric = splitqp.Solver(P, A, rho=rho_m)    # a fixed diagonal penalty, shape (m,)
 result = solver.solve(q, l, u)              # one QP
 family = solver.solve_batch(qs, ls, us)     # B independent QPs sharing the factor
@@ -95,7 +96,11 @@ of variables $r \mapsto Fr$.
 
 Preconditioning is the choice of a coordinate system, or a metric, in which the
 problem is isotropic; for a first-order method that choice is not a detail, it is
-most of the cost. splitQP does not make it for you — it only lets you state it.
+most of the cost. `Solver` never scales behind your back — it only lets you state the
+metric (or build one explicitly with `splitqp.row_metric(A, l, u)`). The companion post
+[*ADMM and Proportional–Integral Projected Gradient Methods*](https://denglinc.github.io/blog/admm-and-pipg/)
+walks through the full derivation from this cached-factor ADMM baseline to explicit
+PI feedback (`PIPGeq`, conic `PIPG`, and `xPIPG`).
 
 ## limitation
 
