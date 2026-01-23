@@ -1,25 +1,31 @@
-# PIPG
+# Factorization or Feedback? From ADMM to PIPG
 
-[`PIPG.ipynb`](PIPG.ipynb) starts from the solver architecture used in splitQP and asks a
-simple question: when should a reusable implicit solve give way to
-explicit proportional-integral primal-dual feedback?
+[`PIPG.ipynb`](PIPG.ipynb) starts from the cached-Cholesky box-QP ADMM architecture of
+[`splitQP`](../README.md) and asks when a reusable implicit linear solve should give way
+to explicit proportional–integral primal–dual feedback.
 
-The notebook develops PIPGeq, general-cone PIPG, xPIPG, infeasibility
-signals, and projection-preserving preconditioning through a sequence of
-JAX experiments.
+Accompanying essay:
+[*ADMM and Proportional–Integral Projected Gradient Methods*](https://denglinc.github.io/blog/admm-and-pipg/).
 
-Interestingly, this line of work has a very concrete onboard application.
-[Kamath et al., *Customized Real-Time First-Order Methods for Onboard Dual
-Quaternion-based 6-DoF Powered-Descent Guidance* (AIAA
-2023-2003)](https://doi.org/10.2514/6.2023-2003) place a customized PIPG
-solver inside sequential conic optimization for real-time rocket landing
-guidance. In the later [full
-study](https://arxiv.org/abs/2508.10439), the generated C implementation
-was run on the NASA SPLICE Descent and Landing Computer in
-hardware-in-the-loop tests, averaging about 0.59 seconds per guidance
-update.
+The notebook develops five stages in 64-bit JAX, verified post hoc against
+CVXPY + Clarabel:
 
-The companion
-[Convexification](https://github.com/denglinc/Convexification) repository
-explores the lossless and successive convexification techniques that
-produce these structured trajectory-optimization subproblems.
+1. **Equality-constrained `PIPGeq`** vs. projected gradient and equality-ADMM on a 2-D
+   geometric QP;
+2. **Polar-cone `PIPG` / forward-PDHG** and extrapolated **`xPIPG`** over relaxation
+   $\rho \in [0.8, 1.95]$;
+3. **Minimal-displacement infeasibility certificates** on an 8-stage planar thruster
+   second-order-cone problem ($r = 1.2$ feasible vs. $r = 1.0$ primal infeasible) and
+   unbounded recession rays;
+4. **Projection-preserving preconditioning** (row normalization, modified Ruiz, QR
+   equality orthogonalization, and hypersphere scaling) across eight representations of
+   one trajectory QP;
+5. **Offline vs. online amortization** comparing `splitQP` ADMM against matrix-free
+   `xPIPG` under changing dynamics matrices ($\Delta t$ sweep) and fixed-matrix horizon
+   families ($B \in [1, 128]$).
+
+For the trajectory-optimization formulations (`LCvx`, `SCvx`, `CT-SCvx`) that generate
+these conic subproblems in aerospace and robotics guidance (cf.
+[AIAA 2023-2003](https://doi.org/10.2514/6.2023-2003) and
+[arXiv:2508.10439](https://arxiv.org/abs/2508.10439)), see the companion
+[`Convexification`](https://github.com/denglinc/Convexification) repository.
